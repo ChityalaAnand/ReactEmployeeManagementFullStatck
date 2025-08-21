@@ -1,84 +1,131 @@
-import React, { Component } from 'react';
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import EmployeeService from "../services/EmployeeService";
 
-export default class CreateEmployeeComponent extends Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      firstName: '',
-      lastName: '',
-      emailId: ''
-    };
-  }
+const CreateEmployeeComponent = ({ onClose }) => {
+  const navigate = useNavigate();
 
-  changeFirstNameHandler = (event) => {
-    this.setState({ firstName: event.target.value });
-  }
+  const [employee, setEmployee] = useState({
+    firstName: "",
+    lastName: "",
+    emailId: "",
+  });
 
-  changeLastNameHandler = (event) => {
-    this.setState({ lastName: event.target.value });
-  }
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  changeEmailHandler = (event) => {
-    this.setState({ emailId: event.target.value });
-  }
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setEmployee((prev) => ({ ...prev, [name]: value }));
+  };
 
-  saveEmployee = (event) => {
-    event.preventDefault();
-    console.log('Employee => ' + JSON.stringify(this.state));
+  const saveEmployee = async (e) => {
+    e.preventDefault();
+    setError("");
 
-    // In v7, if you want to navigate after save, you'll need navigate from props (withRouter)
-    if (this.props.navigate) {
-      this.props.navigate('/api/employee/employees');
+    if (!employee.firstName || !employee.lastName || !employee.emailId) {
+      setError("All fields are required");
+      return;
     }
-  }
 
-  render() {
-    return (
-      <div className="container">
-        <div className="row">
-          <div className="card col-md-6 offset-md-3 offset-md-3">
-            <div className="card-body">
-              <form>
-                <div className="form-group">
-                  <label>First Name:</label>
-                  <input
-                    placeholder="First Name"
-                    name="firstName"
-                    className="form-control"
-                    value={this.state.firstName}
-                    onChange={this.changeFirstNameHandler}
-                  />
-                </div>
+    try {
+      setLoading(true);
+      await EmployeeService.createEmployee(employee);
+      navigate("/employees");
+      onClose(); // close modal after saving
+    } catch (err) {
+      console.error("Error creating employee:", err);
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-                <div className="form-group">
-                  <label>Last Name:</label>
-                  <input
-                    placeholder="Last Name"
-                    name="lastName"
-                    className="form-control"
-                    value={this.state.lastName}
-                    onChange={this.changeLastNameHandler}
-                  />
-                </div>
+  return (
+    <div className="modal-overlay" style={overlayStyle}>
+      <div className="modal-content" style={modalStyle}>
+        <h2 className="text-center mb-3">Add Employee</h2>
 
-                <div className="form-group">
-                  <label>Email Id:</label>
-                  <input
-                    placeholder="Email Address"
-                    name="emailId"
-                    className="form-control"
-                    value={this.state.emailId}
-                    onChange={this.changeEmailHandler}
-                  />
-                </div>
-                <div className="center-button">
-                   <button className="btn btn-success" onClick={this.saveEmployee}>Save</button>
-                </div>
-              </form>
-            </div>
+        {error && <div className="alert alert-danger">{error}</div>}
+
+        <form onSubmit={saveEmployee}>
+          <div className="mb-3">
+            <label className="form-label">First Name <span className="text-danger">*</span></label>
+            <input type="text" name="firstName" value={employee.firstName} onChange={handleChange} className="form-control" placeholder="Enter first name"/>
           </div>
-        </div>
+
+          <div className="mb-3">
+            <label className="form-label">Last Name <span className="text-danger">*</span></label>
+            <input type="text" name="lastName" value={employee.lastName} onChange={handleChange} className="form-control" placeholder="Enter last name"/>
+          </div>
+
+          <div className="mb-3">
+            <label className="form-label">Phone Number <span className="text-danger">*</span></label>
+            <input type="text" name="phoneNumber" value={employee.phoneNumber} onChange={handleChange} className="form-control" placeholder="Enter phone number"/>
+          </div>
+
+          <div className="mb-3">
+            <label className="form-label">Date Of Birth <span className="text-danger">*</span></label>
+            <input type="date" name="dataOfBirth" value={employee.dataOfBirth} onChange={handleChange} className="form-control"/>
+          </div>
+
+          <div className="mb-3">
+            <label className="form-label">Department <span className="text-danger">*</span></label>
+            <input type="text" name="department" value={employee.department} onChange={handleChange} className="form-control" placeholder="Enter department"/>
+          </div>
+
+          <div className="mb-3">
+            <label className="form-label">Designation <span className="text-danger">*</span></label>
+            <input type="text" name="designation" value={employee.designation} onChange={handleChange} className="form-control" placeholder="Enter designation"/>
+          </div>
+
+          <div className="mb-3">
+            <label className="form-label">Date Of Joining <span className="text-danger">*</span></label>
+            <input type="date" name="dateOfJoining" value={employee.dateOfJoining} onChange={handleChange} className="form-control"/>
+          </div>
+
+          <div className="mb-3">
+            <label className="form-label">Salary <span className="text-danger">*</span></label>
+            <input type="text" name="salary" value={employee.salary} onChange={handleChange} className="form-control" placeholder="Enter salary"/>
+          </div>
+
+          <div className="mb-3">
+            <label className="form-label">Email ID <span className="text-danger">*</span></label>
+            <input type="email" name="emailId" value={employee.emailId} onChange={handleChange} className="form-control" placeholder="Enter email" />
+          </div>
+
+          <div className="d-flex justify-content-between">
+            <button type="button" className="btn btn-secondary" onClick={onClose}>Close</button>
+            <button type="submit" className="btn btn-success" disabled={loading}>{loading ? "Saving..." : "Save"}</button>
+          </div>
+        </form>
       </div>
-    );
-  }
-}
+    </div>
+  );
+};
+
+// Inline styles for modal overlay and content
+const overlayStyle = {
+  position: "fixed",
+  top: 0,
+  left: 0,
+  width: "100vw",
+  height: "100vh",
+  backgroundColor: "rgba(0,0,0,0.5)",
+  display: "flex",
+  justifyContent: "center",
+  alignItems: "center",
+  zIndex: 1000
+};
+
+const modalStyle = {
+  backgroundColor: "#fff",
+  padding: "2rem",
+  borderRadius: "0.5rem",
+  width: "600px",
+  height: "500px",
+  maxWidth: "90%",
+  overflow: "scroll"
+};
+
+export default CreateEmployeeComponent;

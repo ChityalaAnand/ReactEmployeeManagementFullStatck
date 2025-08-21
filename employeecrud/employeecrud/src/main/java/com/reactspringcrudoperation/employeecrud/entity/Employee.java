@@ -1,59 +1,57 @@
 package com.reactspringcrudoperation.employeecrud.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+import lombok.Data;
+
+import java.time.LocalDate;
 
 @Entity
+@Data
 public class Employee {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Long empId;
+    @NotBlank(message = "First name is required")
+    @Size(min = 2, max = 50)
     private String firstName;
+
+    @NotBlank(message = "Last name is required")
+    @Size(min = 2, max = 50)
     private String lastName;
+
+    @NotBlank(message = "Email is required")
+    @Pattern(
+            regexp = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.(com)$",
+            message = "Email must be valid and end with .com"
+    )
+    @Column(nullable = false, unique = true)
     private String emailId;
 
-    public Employee(Long id, String firstName, String lastName, String emailId) {
-        super();
-        this.id = id;
-        this.firstName = firstName;
-        this.lastName = lastName;
-        this.emailId = emailId;
-    }
+    @NotBlank(message = "Phone number is required")
+    @Pattern(
+            regexp = "^[6-9]\\d{9}$",
+            message = "Phone number must be 10 digits and start with 6, 7, 8, or 9"
+    )
+    @Column(length = 10, unique = true)
+    private String phoneNumber;
 
-    public Employee(){
+    @Past(message = "Date of birth must be in past")
+    private LocalDate dataOfBirth;
 
-    }
-    public String getEmailId() {
-        return emailId;
-    }
+    @NotBlank(message = "Department is required")
+    private Department department;
 
-    public void setEmailId(String emailId) {
-        this.emailId = emailId;
-    }
+    @NotBlank(message = "Designation is required")
+    private String designation;
 
-    public String getLastName() {
-        return lastName;
-    }
+    @PastOrPresent(message = "Date of joining cannot be in the future")
+    private LocalDate dateOfJoining;
 
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
-    }
+    @NotNull(message = "Salary is required")
+    @Min(value = 0, message = "Salary must be positive")
+    private Double salary;
 
-    public String getFirstName() {
-        return firstName;
-    }
+    private Boolean active = true;
 
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
 }

@@ -1,40 +1,25 @@
-import React, { Component } from 'react';
-import Modal from './Modal';
+import React, { useState } from 'react';
 import CreateEmployeeComponent from './CreateEmployeeComponent';
-class HeaderComponent extends Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      showEmpModal: false
-    };
-  }
 
-  addEmployee = () => {
-    this.setState({ showEmpModal: true });
-  };
-  closeEmpModal = () => {
-    this.setState({ showEmpModal: false});
-  }
-  render() {
-    return (
-      <>
-        <nav className="shared-bar">
-          <a href="/" className="brand-block">
-            Employee Management App
-          </a>
-          <button className="btn custom-btn" onClick={this.addEmployee}>
-            Add Employee
-          </button>
-        </nav>
+function HeaderComponent() {
+  const [showEmpModal, setShowEmpModal] = useState(false);
 
-        {this.state.showEmpModal && (
-          <Modal onClose={this.closeEmpModal}>
-            <CreateEmployeeComponent />
-          </Modal>
-        )}
-      </>
-    );
-  }
+  const addEmployee = () => setShowEmpModal(true);
+  const closeEmpModal = () => setShowEmpModal(false);
+
+  return (
+    <>
+      <nav className="shared-bar">
+        <a href="/" className="brand-block">Employee Management App</a>
+        <button className="btn custom-btn" onClick={addEmployee}>Add Employee</button>
+      </nav>
+      {showEmpModal && (
+        <div className="employee-form-container">
+          <CreateEmployeeComponent onClose={closeEmpModal} />
+        </div>
+      )}
+    </>
+  );
 }
 
 export default HeaderComponent;
